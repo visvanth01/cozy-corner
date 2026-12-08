@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | The Cozy Corner</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <h1>The Cozy Corner</h1>
+    <h2>Admin Dashboard</h2>
+
+    <section>
+        <h3>Customer Reservations</h3>
+
+        <table border="1" cellpadding="10">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Guests</th>
+                    <th>Seating</th>
+                    <th>Birthday</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+
+            <tbody id="bookingTable">
+                <tr>
+                    <td colspan="9">Loading reservations...</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+    <script>
+    async function loadBookings() {
+        const table = document.getElementById("bookingTable");
+
+        try {
+            const response = await fetch("http://localhost:3000/api/bookings");
+
+            if (!response.ok) {
+                throw new Error("Failed to load bookings");
+            }
+
+            const bookings = await response.json();
+
+            table.innerHTML = "";
+
+            if (bookings.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="9">No reservations found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            bookings.forEach(booking => {
+                const row = document.createElement("tr");
+
+                [
+                    booking.id,
+                    booking.customer_name,
+                    booking.email,
+                    booking.booking_date,
+                    booking.booking_time,
+                    booking.guests,
+                    booking.seating || "-",
+                    booking.birthday ? "Yes" : "No",
+                    booking.notes || "-"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+
+        } catch (error) {
+            console.error("Error:", error);
+            table.innerHTML = `
+                <tr>
+                    <td colspan="9">Could not load reservations.</td>
+                </tr>
+            `;
+        }
+    }
+
+    loadBookings();
+</script>
+
+</body>
+</html>
