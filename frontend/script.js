@@ -19,7 +19,7 @@ if (bookingForm) {
 
         try {
             console.log("Booking JavaScript is running!");
-            const response = await fetch("http://localhost:3000/api/bookings", {
+            const response = await fetch("https://cozy-corner01.onrender.com/api/bookings", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
